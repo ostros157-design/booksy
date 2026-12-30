@@ -1,0 +1,26 @@
+# Dart and Flutter
+.dart_tool/
+.packages
+.pub/
+.pub-cache/
+.flutter-plugins
+.flutter-plugins-dependencies
+build/
+coverage/
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+
+# Android local configuration and generated build files
+/android/.gradle/
+/android/local.properties
+/android/key.properties
+/android/app/debug
+/android/app/profile
+/android/app/release
+
+# Operating system files
+.DS_Store
+Thumbs.db
