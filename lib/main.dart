@@ -69,7 +69,7 @@ class HomePage extends StatelessWidget {
       const SizedBox(height: 28),
       const SectionTitle('Kontynuuj czytanie'),
       const SizedBox(height: 12),
-      const BookTile(title: 'Przykładowa manga', subtitle: 'Ostatnio czytane • Strona 42', progress: .65, color: Color(0xFF51406D), icon: Icons.auto_stories),
+      BookTile(title: 'Przykładowa manga', subtitle: 'Ostatnio czytane • Strona 42', progress: .65, color: const Color(0xFF51406D), icon: Icons.auto_stories, onTap: () => openReader(context)),
       const SizedBox(height: 24),
       const SectionTitle('Twoje kolekcje'),
       const SizedBox(height: 12),
@@ -101,9 +101,9 @@ class LibraryPage extends StatelessWidget {
         const Expanded(child: Text('Ostatnio czytane', style: TextStyle(color: muted))),
         TextButton.icon(onPressed: () => notice(context, 'Sortowanie'), icon: const Icon(Icons.sort), label: const Text('Sortuj')),
       ]),
-      const BookTile(title: 'Przykładowa manga', subtitle: 'Manga • 42 / 64 strony', progress: .65, color: Color(0xFF51406D), icon: Icons.auto_stories),
-      const BookTile(title: 'Przykładowy komiks', subtitle: 'Komiks • 18 / 90 stron', progress: .20, color: Color(0xFF405A63), icon: Icons.burst_mode),
-      const BookTile(title: 'Przykładowa książka', subtitle: 'EPUB • 120 / 300 stron', progress: .40, color: Color(0xFF66513E), icon: Icons.menu_book),
+      BookTile(title: 'Przykładowa manga', subtitle: 'Manga • 42 / 64 strony', progress: .65, color: const Color(0xFF51406D), icon: Icons.auto_stories, onTap: () => openReader(context)),
+      BookTile(title: 'Przykładowy komiks', subtitle: 'Komiks • 18 / 90 stron', progress: .20, color: const Color(0xFF405A63), icon: Icons.burst_mode, onTap: () => openReader(context)),
+      BookTile(title: 'Przykładowa książka', subtitle: 'EPUB • 120 / 300 stron', progress: .40, color: const Color(0xFF66513E), icon: Icons.menu_book, onTap: () => openReader(context)),
       const SizedBox(height: 8),
       const Text('Pozycje demonstracyjne. Import i odczyt plików zostaną dodane w kolejnych etapach.', style: TextStyle(color: muted, fontSize: 12)),
     ],
@@ -150,6 +150,135 @@ class SettingsPage extends StatelessWidget {
   ]);
 }
 
+
+void openReader(BuildContext context) {
+  Navigator.of(context).push(MaterialPageRoute(builder: (_) => const ReaderScreen()));
+}
+
+class ReaderScreen extends StatefulWidget {
+  const ReaderScreen({super.key});
+  @override
+  State<ReaderScreen> createState() => _ReaderScreenState();
+}
+
+class _ReaderScreenState extends State<ReaderScreen> {
+  bool controlsVisible = false;
+  bool autoScroll = false;
+  int page = 42;
+  final List<int> bookmarks = [12, 27];
+  final ScrollController scrollController = ScrollController();
+
+  @override
+  void dispose() {
+    scrollController.dispose();
+    super.dispose();
+  }
+
+  void toggleControls() => setState(() => controlsVisible = !controlsVisible);
+
+  void addBookmark() {
+    setState(() {
+      if (!bookmarks.contains(page)) bookmarks.add(page);
+      controlsVisible = true;
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text('Zapisano miejsce: strona $page')),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    backgroundColor: Colors.black,
+    body: SafeArea(
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: toggleControls,
+        child: Stack(
+          children: [
+            Center(
+              child: AspectRatio(
+                aspectRatio: 9 / 16,
+                child: Container(
+                  color: const Color(0xFFF0EBDD),
+                  padding: const EdgeInsets.all(22),
+                  child: SingleChildScrollView(
+                    controller: scrollController,
+                    child: Column(
+                      children: [
+                        const SizedBox(height: 26),
+                        const Text('BOOKSY • PODGLĄD CZYTNIKA', style: TextStyle(color: Color(0xFF77716A), fontSize: 10, letterSpacing: 1.2)),
+                        const SizedBox(height: 28),
+                        Container(height: 230, decoration: BoxDecoration(color: const Color(0xFFB8A9C9), borderRadius: BorderRadius.circular(4)), child: const Center(child: Icon(Icons.auto_stories, color: Color(0xFF51406D), size: 74))),
+                        const SizedBox(height: 24),
+                        const Text('Przykładowa strona', style: TextStyle(color: Color(0xFF29242F), fontSize: 23, fontWeight: FontWeight.bold)),
+                        const SizedBox(height: 12),
+                        const Text('To jest demonstracyjny widok czytnika. Właściwe renderowanie stron PDF, EPUB, mang i komiksów zostanie podłączone w kolejnych etapach.', textAlign: TextAlign.center, style: TextStyle(color: Color(0xFF514B56), height: 1.6, fontSize: 14)),
+                        const SizedBox(height: 30),
+                        const Text('Dotknij czarnego marginesu, aby wyświetlić menu i karteczki.', textAlign: TextAlign.center, style: TextStyle(color: Color(0xFF77716A), fontSize: 11)),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            if (controlsVisible) ...[
+              Positioned(
+                top: 10, left: 10, right: 10,
+                child: Row(children: [
+                  IconButton.filledTonal(onPressed: () => Navigator.pop(context), icon: const Icon(Icons.arrow_back)),
+                  const SizedBox(width: 8),
+                  const Expanded(child: Text('Przykładowa manga', style: TextStyle(fontWeight: FontWeight.w600))),
+                  IconButton.filledTonal(onPressed: addBookmark, icon: const Icon(Icons.bookmark_add_outlined)),
+                ]),
+              ),
+              Positioned(
+                left: 8, top: 90, bottom: 90,
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    for (final saved in bookmarks)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 8),
+                        child: GestureDetector(
+                          onTap: () => setState(() { page = saved; controlsVisible = false; }),
+                          child: Container(
+                            width: 34, height: 48,
+                            decoration: BoxDecoration(color: const Color(0xFFFFE59A), borderRadius: BorderRadius.circular(5), boxShadow: const [BoxShadow(color: Colors.black45, blurRadius: 5)]),
+                            child: Center(child: Text('$saved', style: const TextStyle(color: Color(0xFF4A3B20), fontSize: 11, fontWeight: FontWeight.bold))),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              Positioned(
+                bottom: 12, left: 12, right: 12,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  decoration: BoxDecoration(color: const Color(0xFF211A2D), borderRadius: BorderRadius.circular(18)),
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    Row(children: [
+                      IconButton(onPressed: () => setState(() => page = page > 1 ? page - 1 : 1), icon: const Icon(Icons.chevron_left)),
+                      Expanded(child: Text('Strona $page', textAlign: TextAlign.center)),
+                      IconButton(onPressed: () => setState(() => page++), icon: const Icon(Icons.chevron_right)),
+                    ]),
+                    Row(children: [
+                      const Icon(Icons.vertical_align_center, size: 18, color: muted),
+                      const SizedBox(width: 8),
+                      const Expanded(child: Text('Automatyczne przewijanie', style: TextStyle(fontSize: 12))),
+                      Switch(value: autoScroll, onChanged: (v) => setState(() => autoScroll = v), activeColor: accent),
+                    ]),
+                  ]),
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
 class Header extends StatelessWidget {
   final String title, subtitle;
   const Header(this.title, this.subtitle, {super.key});
@@ -171,9 +300,10 @@ class BookTile extends StatelessWidget {
   final double progress;
   final Color color;
   final IconData icon;
-  const BookTile({super.key, required this.title, required this.subtitle, required this.progress, required this.color, required this.icon});
+  final VoidCallback? onTap;
+  const BookTile({super.key, required this.title, required this.subtitle, required this.progress, required this.color, required this.icon, this.onTap});
   @override
-  Widget build(BuildContext context) => Container(
+  Widget build(BuildContext context) => InkWell(onTap: onTap, borderRadius: BorderRadius.circular(18), child: Container(
     margin: const EdgeInsets.only(bottom: 12), padding: const EdgeInsets.all(12),
     decoration: BoxDecoration(color: panel, borderRadius: BorderRadius.circular(18)),
     child: Row(children: [
@@ -189,7 +319,7 @@ class BookTile extends StatelessWidget {
         Text('\${(progress * 100).round()}%', style: const TextStyle(color: muted, fontSize: 11)),
       ])),
     ]),
-  );
+  ));
 }
 class CollectionChip extends StatelessWidget {
   final String label; final IconData icon;
