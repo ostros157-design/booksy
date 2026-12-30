@@ -15,3 +15,17 @@ Pierwszy interfejs demonstracyjny został dodany w `lib/main.dart`. Pozycje bibl
 
 ## Uruchomienie
 Repozytorium wymaga wygenerowania natywnego szkieletu Flutter/Android poleceniem `flutter create . --platforms=android`, a następnie `flutter pub get` i `flutter run`.
+
+## Ostatni etap: prototyp czytnika
+- Dodano demonstracyjny ekran czytania w proporcji 9:16.
+- Dotknięcie ekranu pokazuje/ukrywa panel sterowania.
+- Dodano przyciski poprzednia/następna strona.
+- Dodano demonstracyjne karteczki zakładek przy krawędzi i ikonę dodawania zakładki.
+- Dodano przełącznik automatycznego przewijania jako element interfejsu; właściwe przewijanie nie jest jeszcze podłączone.
+- Kafelki demonstracyjnych publikacji otwierają teraz ekran czytnika.
+
+## Ważne ograniczenia prototypu
+- Czytnik pokazuje stronę zastępczą, nie wczytuje jeszcze prawdziwych plików.
+- Zakładki są tymczasowo przechowywane tylko w pamięci ekranu.
+- Przełącznik automatycznego przewijania jest na razie wizualny.
+- Nie wykonano jeszcze kompilacji ani testów na urządzeniu.
